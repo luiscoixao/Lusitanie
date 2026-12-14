@@ -146,7 +146,7 @@ def ld_article(a, url):
     return [article, fil]
 
 
-def page(titre, description, contenu, *, canonical, image=None, courant=None, type_og="website", donnees=None, lang="fr", alternates=""):
+def page(titre, description, contenu, *, canonical, image=None, courant=None, type_og="website", donnees=None, lang="fr", alternates="", head_extra=""):
     if image and not image.startswith("http"):
         image = f"{SITE}/{image}"
     og_img = f'\n<meta property="og:image" content="{esc(image)}">' if image else ""
@@ -163,7 +163,7 @@ def page(titre, description, contenu, *, canonical, image=None, courant=None, ty
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(titre)}</title>
 <meta name="description" content="{esc(description)}">
-<link rel="canonical" href="{canonical}">{alternates}
+<link rel="canonical" href="{canonical}">{alternates}{head_extra}
 <meta property="og:title" content="{esc(titre)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:type" content="{type_og}">
@@ -372,6 +372,19 @@ def pages_simples():
         yield fn, page(titre, titre, f'<div class="page">{corps}</div>', canonical=f"{SITE}/{fn}")
 
 
+def page_404(arts):
+    """Page d'erreur servie par GitHub Pages pour toute adresse inexistante (hors sitemap, noindex)."""
+    contenu = f"""<div class="wrap">
+<header class="intro-rubrique"><h1>Page introuvable</h1></header>
+<p>Cette page n'existe pas ou n'est plus en ligne. Vous pouvez revenir à l'<a href="index.html">accueil</a> ou parcourir les rubriques ci-dessus.</p>
+<h2 class="titre-section">Derniers articles</h2>
+<div class="grille">{''.join(carte(a) for a in arts[:6])}</div>
+</div>"""
+    html_ = page("Page introuvable — Lusitanie", "Cette page n'existe pas ou n'est plus en ligne.", contenu,
+                 canonical=f"{SITE}/", head_extra='\n<meta name="robots" content="noindex">\n<base href="/">')
+    return html_.replace(f'<link rel="canonical" href="{SITE}/">', "", 1)
+
+
 def sitemap(arts, trads=()):
     urls = [(f"{SITE}/", datetime.date.today().isoformat(), "1.0")]
     urls += [(f"{SITE}/rubrique-{s}.html", datetime.date.today().isoformat(), "0.6") for s, _ in RUBRIQUES]
@@ -396,6 +409,7 @@ def main():
         ecrire(f"rubrique-{s}.html", rubrique(s, l, arts))
     for fn, contenu in pages_simples():
         ecrire(fn, contenu)
+    ecrire("404.html", page_404(arts))
     ecrire("sitemap.xml", sitemap(arts, trads))
     print(f"{len(arts)} articles générés.")
     for s, l in RUBRIQUES:

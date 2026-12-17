@@ -108,6 +108,11 @@ def boutique():
 
 
 CSS_VERSION = __import__("hashlib").md5(open(os.path.join(ROOT, "assets", "lusitanie.css"), "rb").read()).hexdigest()[:8]
+JS_VERSION = __import__("hashlib").md5(open(os.path.join(ROOT, "assets", "recherche.js"), "rb").read()).hexdigest()[:8]
+
+LOUPE = ('<button type="button" class="loupe" aria-label="Rechercher" title="Rechercher">'
+         '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
+         '<circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></button>')
 
 
 def ld_json(donnees):
@@ -173,11 +178,12 @@ def page(titre, description, contenu, *, canonical, image=None, courant=None, ty
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..800;1,14..32,400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/lusitanie.css?v={CSS_VERSION}">{ld_json(donnees)}
+<link rel="stylesheet" href="assets/lusitanie.css?v={CSS_VERSION}">
+<script src="assets/recherche.js?v={JS_VERSION}" defer></script>{ld_json(donnees)}
 </head>
 <body>
 {BODY_TRACKING}
-<div class="barre"><div class="wrap"><span class="date">{aujourd_hui}</span><nav>{liens}</nav></div></div>
+<div class="barre"><div class="wrap"><span class="date">{aujourd_hui}</span><nav>{liens}{LOUPE}</nav></div></div>
 <header class="entete">
   <a class="logo" href="index.html">LUSITANIE</a>
   <p class="devise">Culture portugaise, histoire et mémoire</p>
@@ -393,6 +399,18 @@ def sitemap(arts, trads=()):
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{lignes}</urlset>\n'
 
 
+def index_recherche(arts):
+    """Index du moteur de recherche (chargé seulement quand on ouvre la loupe)."""
+    def texte(h):
+        t = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", h, flags=re.S)
+        t = re.sub(r"</?(em|i|strong|b|a|span|sup|sub|abbr)\b[^>]*>", "", t)
+        t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
+        return re.sub(r" ([,.)])", r"\1", t)
+    data = [{"u": f"{a['slug']}.html", "t": a["title"], "r": a["libelle"], "d": date_fr(a["date"]),
+             "e": a["excerpt"], "x": texte(a["corps"])} for a in arts]
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
 def ecrire(nom, contenu):
     with open(os.path.join(ROOT, nom), "w", encoding="utf-8") as f:
         f.write(contenu)
@@ -411,6 +429,7 @@ def main():
         ecrire(fn, contenu)
     ecrire("404.html", page_404(arts))
     ecrire("sitemap.xml", sitemap(arts, trads))
+    ecrire("assets/recherche.json", index_recherche(arts))
     print(f"{len(arts)} articles générés.")
     for s, l in RUBRIQUES:
         print(f"  {l}: {sum(1 for a in arts if a['section'] == s)}")

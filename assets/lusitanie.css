@@ -396,3 +396,4 @@ html.recherche-ouverte { overflow: hidden; }
   .recherche { padding: 0; }
   .recherche-boite { max-width: none; max-height: 100vh; height: 100%; }
 }
+.intro-rubrique .chapo { margin: 16px auto 0; max-width: 720px; font-size: 1.1rem; }

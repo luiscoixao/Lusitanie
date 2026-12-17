@@ -357,15 +357,41 @@ def accueil(arts):
                          dict(EDITEUR, **{"@context": "https://schema.org"})])
 
 
+# Pages rubriques : (titre de page, titre affiché, chapeau). Le chapeau sert aussi de description pour Google.
+RUBRIQUE_INFO = {
+    "culture": ("Culture portugaise : littérature, peinture, cinéma et langue — Lusitanie",
+                "Culture portugaise",
+                "Écrivains, poètes, peintres, sculpteurs et cinéastes du Portugal : Camões, Pessoa, Saramago, Sophia de Mello Breyner Andresen, "
+                "Amadeo de Souza-Cardoso, José Malhoa… Portraits, œuvres, films et regards sur la langue portugaise et ses accents."),
+    "histoire": ("Histoire du Portugal et patrimoine portugais — Lusitanie",
+                 "Histoire du Portugal",
+                 "Du traité de Zamora à la République de 1910, de l'épopée maritime aux soldats portugais de la Lys : les grandes dates de l'histoire "
+                 "portugaise, et le patrimoine qui en garde la trace, des Jerónimos à Batalha, des azulejos à la calçada portuguesa."),
+    "musique": ("Fado et musique portugaise : chanteurs, chansons, albums — Lusitanie",
+                "Fado et musique portugaise",
+                "Histoire du fado, chansons emblématiques et artistes d'hier et d'aujourd'hui : Amália Rodrigues, José Mário Branco, Camané, "
+                "Carminho, Salvador Sobral… L'histoire des chansons et les nouveaux albums."),
+    "voyage": ("Voyage au Portugal : Lisbonne, Sintra et lieux à découvrir — Lusitanie",
+               "Voyager au Portugal",
+               "Lisbonne, Sintra, Cascais : quartiers, palais, jardins et paysages, avec leur histoire, pour préparer un séjour ou "
+               "retrouver des lieux connus."),
+    "diaspora": ("Immigration portugaise en France et diaspora — Lusitanie",
+                 "Immigration portugaise et diaspora",
+                 "L'histoire de l'immigration portugaise en France, des bidonvilles aux générations d'aujourd'hui : témoignages, livres, "
+                 "expositions, géographie de la présence portugaise et communautés de la diaspora dans le monde."),
+}
+
+
 def rubrique(slug, libelle, arts):
     liste = [a for a in arts if a["section"] == slug]
     corps = "".join(carte(a) for a in liste) or "<p>Aucun article pour le moment.</p>"
+    titre_page, titre_h, chapo = RUBRIQUE_INFO.get(slug, (f"{libelle} — Lusitanie", libelle, f"Tous les articles {libelle.lower()} de Lusitanie."))
     contenu = f"""<div class="wrap">
-<header class="intro-rubrique"><h1>{libelle}</h1></header>
+<header class="intro-rubrique"><h1>{esc(titre_h)}</h1><p class="chapo">{esc(chapo)}</p></header>
 <h2 class="titre-section">{len(liste)} article{'s' if len(liste) > 1 else ''}</h2>
 <div class="grille">{corps}</div>
 </div>"""
-    return page(f"{libelle} — Lusitanie", f"Tous les articles {libelle.lower()} de Lusitanie.", contenu,
+    return page(titre_page, chapo, contenu,
                 canonical=f"{SITE}/rubrique-{slug}.html", courant=slug)
 
 

@@ -77,14 +77,14 @@ def lecture(corps):
 
 # Boutique Payhip affichée en bas de chaque page : (id produit, titre, type, prix, couverture)
 # Couverture : nom d'un fichier de images/boutique/ (sans .jpg) ou adresse complète de l'image Payhip.
-# Ne lister que les produits visibles sur payhip.com/Lusitanie.
+# Ne lister que les produits visibles sur payhip.com/Lusitanie, ou une adresse complète (Amazon) à la place de l'id. Prix vide = non affiché.
 PAYHIP_IMG = "https://payhip.com/cdn-cgi/image/format=auto,width=500/https://pe56d.s3.amazonaws.com/"
 BOUTIQUE = [
-    ("8h6fU", "Le Portugal dans la Grande Guerre — De l'Afrique aux tranchées de la Lys", "Livre numérique", "3,99 €",
+    ("https://www.amazon.fr/dp/B0HWJXWG1T", "Le Portugal dans la Grande Guerre — De l'Afrique aux tranchées de la Lys", "Livre numérique · Amazon", "",
      PAYHIP_IMG + "o_1k7nmr1k67qtnuq61i7lua6u1f.jpg"),
     ("9WB5R", "Les oubliés de la Lys — Le Portugal dans la Grande Guerre", "Livre audio", "Prix libre",
      PAYHIP_IMG + "o_1k7dekh0nteshlf7gn1aqi1iu61f.jpg"),
-    ("5vxGj", "L'émigration portugaise vers la France racontée par les enfants", "Livre numérique", "3,99 €",
+    ("https://www.amazon.fr/dp/B0HWK15B4L", "L'émigration portugaise vers la France racontée par les enfants", "Livre numérique · Amazon", "",
      PAYHIP_IMG + "o_1k6lv7efd1iht1urt1h0i1ooo1i1f1f.jpg"),
     ("GXDCf", "L'émigration portugaise vers la France racontée par les enfants", "Livre audio", "2,99 €",
      PAYHIP_IMG + "o_1k61bdc10v818p9d5d70erpn1r.jpg"),
@@ -94,10 +94,10 @@ BOUTIQUE = [
 
 def boutique():
     cartes = "".join(
-        f'<li><a href="https://payhip.com/b/{i}" target="_blank" rel="noopener">'
+        f'<li><a href="{i if i.startswith("http") else "https://payhip.com/b/" + i}" target="_blank" rel="noopener">'
         f'<img src="{c if c.startswith("http") else f"images/boutique/{c}.jpg"}" alt="" loading="lazy" width="500" height="500">'
         f'<span class="b-type">{esc(t)}</span><span class="b-titre">{esc(n)}</span>'
-        f'<span class="b-prix">{p}</span></a></li>'
+        f'{f"<span class=\"b-prix\">{p}</span>" if p else ""}</a></li>'
         for i, n, t, p, c in BOUTIQUE)
     return f"""<section class="boutique" aria-labelledby="boutique-titre"><div class="wrap">
   <div class="boutique-tete"><h2 class="titre-section" id="boutique-titre">La boutique Lusitanie</h2>
